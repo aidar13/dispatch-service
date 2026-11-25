@@ -59,7 +59,7 @@
         "lint": "pint --test",
         "fix": "pint",
         "analyse": "phpstan analyse --memory-limit=1G",
-        "test": "@php artisan test",
+        "test": "phpunit",
         "docs": "@php artisan l5-swagger:generate"
     },
     "extra": {
