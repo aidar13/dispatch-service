@@ -1,0 +1,508 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Dispatch Service API",
+        "description": "Pickup/delivery orders, vehicle assignment and fleet monitoring (demo project, fictional data).",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/orders": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "List orders",
+                "operationId": "955bb77a45ae173a485fadb8befed93f",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pickup",
+                                "delivery"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "vehicle_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated orders"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Create a pickup/delivery order",
+                "operationId": "2123ba58dadb22bd6f2c8081af562230",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "type",
+                                    "client_name",
+                                    "address",
+                                    "weight_kg",
+                                    "scheduled_from",
+                                    "scheduled_to"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "pickup",
+                                            "delivery"
+                                        ]
+                                    },
+                                    "client_name": {
+                                        "type": "string",
+                                        "example": "Northwind Trading"
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "12 Lake St, Springfield"
+                                    },
+                                    "weight_kg": {
+                                        "type": "integer",
+                                        "example": 450
+                                    },
+                                    "scheduled_from": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "scheduled_to": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Order"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            }
+        },
+        "/api/orders/{id}": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Get an order",
+                "operationId": "88d27387b1e409e075c18609d4a0c300",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Order",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Order"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            }
+        },
+        "/api/orders/{id}/assign": {
+            "post": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Assign a vehicle (explicit vehicle_id, or automatic when omitted)",
+                "operationId": "2e4f80bf58f2a5b038ea1b7242b43c3d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "vehicle_id": {
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Assigned",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Order"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Wrong order status / no vehicle available"
+                    },
+                    "422": {
+                        "description": "Vehicle is not suitable"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            }
+        },
+        "/api/orders/{id}/status": {
+            "patch": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Move an order through its lifecycle",
+                "operationId": "f974002817c1143f2af37cef9e6eee55",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "status"
+                                ],
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "new",
+                                            "in_progress",
+                                            "completed",
+                                            "cancelled"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Order"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Transition not allowed"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            }
+        },
+        "/api/monitoring/fleet": {
+            "get": {
+                "tags": [
+                    "Monitoring"
+                ],
+                "summary": "Fleet overview: every vehicle with its active orders (constant number of queries)",
+                "operationId": "980359c82bc4bba44aa747494fce3518",
+                "responses": {
+                    "200": {
+                        "description": "Vehicles with active orders"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            }
+        },
+        "/api/vehicles": {
+            "post": {
+                "tags": [
+                    "Vehicles"
+                ],
+                "summary": "Register a vehicle",
+                "operationId": "74e9ae3e5f1ee2f69f3a177820d204b9",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "plate_number",
+                                    "driver_name",
+                                    "capacity_kg"
+                                ],
+                                "properties": {
+                                    "plate_number": {
+                                        "type": "string",
+                                        "example": "123ABC02"
+                                    },
+                                    "driver_name": {
+                                        "type": "string",
+                                        "example": "Ivan Petrov"
+                                    },
+                                    "capacity_kg": {
+                                        "type": "integer",
+                                        "example": 3000
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Vehicle"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Order": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "number": {
+                        "type": "string",
+                        "example": "TO-8F3K2LQA"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "pickup",
+                            "delivery"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "new",
+                            "assigned",
+                            "in_progress",
+                            "completed",
+                            "cancelled"
+                        ]
+                    },
+                    "client_name": {
+                        "type": "string",
+                        "example": "Northwind Trading"
+                    },
+                    "address": {
+                        "type": "string",
+                        "example": "12 Lake St, Springfield"
+                    },
+                    "weight_kg": {
+                        "type": "integer",
+                        "example": 450
+                    },
+                    "scheduled_from": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "scheduled_to": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "vehicle_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "vehicle": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Vehicle"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "Vehicle": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "plate_number": {
+                        "type": "string",
+                        "example": "123ABC02"
+                    },
+                    "driver_name": {
+                        "type": "string",
+                        "example": "Ivan Petrov"
+                    },
+                    "capacity_kg": {
+                        "type": "integer",
+                        "example": 3000
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "available",
+                            "maintenance",
+                            "offline"
+                        ]
+                    },
+                    "active_orders_count": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "active_orders": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Order"
+                        },
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "ApiKey": {
+                "type": "apiKey",
+                "name": "X-Api-Key",
+                "in": "header"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Orders",
+            "description": "Orders"
+        },
+        {
+            "name": "Monitoring",
+            "description": "Monitoring"
+        },
+        {
+            "name": "Vehicles",
+            "description": "Vehicles"
+        }
+    ]
+}
