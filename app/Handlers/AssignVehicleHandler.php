@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Actions;
+namespace App\Handlers;
 
+use App\Commands\AssignVehicleCommand;
+use App\Commands\ChangeOrderStatusCommand;
+use App\Contracts\CommandBus;
 use App\Contracts\VehicleRepository;
 use App\Dispatching\EligibleVehicleFinder;
 use App\Enums\OrderStatus;
@@ -14,17 +17,20 @@ use App\Models\TransportOrder;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Collection;
 
-final class AssignVehicle
+final class AssignVehicleHandler
 {
     public function __construct(
         private readonly VehicleRepository $vehicles,
         private readonly EligibleVehicleFinder $finder,
-        private readonly ChangeOrderStatus $changeStatus,
+        private readonly CommandBus $bus,
         private readonly ConnectionInterface $db,
     ) {}
 
-    public function execute(TransportOrder $order, int $vehicleId): TransportOrder
+    public function handle(AssignVehicleCommand $command): TransportOrder
     {
+        $order = $command->order;
+        $vehicleId = $command->vehicleId;
+
         if ($order->status !== OrderStatus::New) {
             throw InvalidStatusTransition::between($order->status, OrderStatus::Assigned);
         }
@@ -42,7 +48,7 @@ final class AssignVehicle
                 );
             }
 
-            return $this->changeStatus->execute($order, OrderStatus::Assigned, $vehicle);
+            return $this->bus->dispatch(new ChangeOrderStatusCommand($order, OrderStatus::Assigned, $vehicle));
         });
     }
 }

@@ -2,18 +2,20 @@
 
 declare(strict_types=1);
 
-namespace App\Actions;
+namespace App\Handlers;
 
+use App\Commands\RegisterVehicleCommand;
 use App\Contracts\VehicleRepository;
-use App\DTO\RegisterVehicleData;
 use App\Models\Vehicle;
 
-final class RegisterVehicle
+final class RegisterVehicleHandler
 {
     public function __construct(private readonly VehicleRepository $vehicles) {}
 
-    public function execute(RegisterVehicleData $data): Vehicle
+    public function handle(RegisterVehicleCommand $command): Vehicle
     {
+        $data = $command->data;
+
         return $this->vehicles->create($data);
     }
 }

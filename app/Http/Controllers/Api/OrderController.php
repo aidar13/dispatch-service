@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
-use App\Actions\AssignVehicle;
-use App\Actions\AutoAssignVehicle;
-use App\Actions\ChangeOrderStatus;
-use App\Actions\CreateOrder;
+use App\Commands\AssignVehicleCommand;
+use App\Commands\AutoAssignVehicleCommand;
+use App\Commands\ChangeOrderStatusCommand;
+use App\Commands\CreateOrderCommand;
+use App\Contracts\CommandBus;
 use App\Contracts\OrderRepository;
 use App\Exceptions\ResourceNotFound;
 use App\Http\Controllers\Controller;
@@ -23,7 +24,10 @@ use OpenApi\Attributes as OA;
 
 final class OrderController extends Controller
 {
-    public function __construct(private readonly OrderRepository $orders) {}
+    public function __construct(
+        private readonly OrderRepository $orders,
+        private readonly CommandBus $bus,
+    ) {}
 
     #[OA\Get(
         path: '/api/orders',
@@ -64,9 +68,9 @@ final class OrderController extends Controller
             new OA\Response(response: 422, description: 'Validation error'),
         ],
     )]
-    public function store(StoreOrderRequest $request, CreateOrder $action): JsonResponse
+    public function store(StoreOrderRequest $request): JsonResponse
     {
-        return (new OrderResource($action->execute($request->toDto())))
+        return (new OrderResource($this->bus->dispatch(new CreateOrderCommand($request->toDto()))))
             ->response()
             ->setStatusCode(201);
     }
@@ -102,13 +106,15 @@ final class OrderController extends Controller
             new OA\Response(response: 422, description: 'Vehicle is not suitable'),
         ],
     )]
-    public function assign(int $id, AssignVehicleRequest $request, AssignVehicle $manual, AutoAssignVehicle $auto): OrderResource
+    public function assign(int $id, AssignVehicleRequest $request): OrderResource
     {
         $order = $this->findOrFail($id);
         $vehicleId = $request->vehicleId();
 
         return new OrderResource(
-            $vehicleId === null ? $auto->execute($order) : $manual->execute($order, $vehicleId),
+            $this->bus->dispatch(
+                $vehicleId === null ? new AutoAssignVehicleCommand($order) : new AssignVehicleCommand($order, $vehicleId),
+            ),
         );
     }
 
@@ -127,9 +133,9 @@ final class OrderController extends Controller
             new OA\Response(response: 409, description: 'Transition not allowed'),
         ],
     )]
-    public function changeStatus(int $id, ChangeStatusRequest $request, ChangeOrderStatus $action): OrderResource
+    public function changeStatus(int $id, ChangeStatusRequest $request): OrderResource
     {
-        return new OrderResource($action->execute($this->findOrFail($id), $request->status()));
+        return new OrderResource($this->bus->dispatch(new ChangeOrderStatusCommand($this->findOrFail($id), $request->status())));
     }
 
     private function findOrFail(int $id): TransportOrder

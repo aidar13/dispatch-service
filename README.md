@@ -18,8 +18,8 @@ Laravel 11 microservice for a logistics company: pickup/delivery orders, vehicle
 
 ```
 HTTP (routes, middleware, FormRequest, Resource)
-  └─ Controller            thin: validate → build DTO → call action → return resource
-       └─ Action           one use case per class: CreateOrder, AssignVehicle, AutoAssignVehicle, ChangeOrderStatus
+  └─ Controller            thin: validate → build DTO → dispatch command → return resource
+       └─ Command → Handler  one use case each: CreateOrder, AssignVehicle, AutoAssignVehicle, ChangeOrderStatus
             ├─ Dispatching  EligibleVehicleFinder (Pipeline stages) + VehicleSelectionStrategy (Strategy)
             ├─ Contracts    OrderRepository, VehicleRepository, NotificationPublisher  (interfaces, bound in the provider)
             │    └─ Repositories  Eloquent implementations
@@ -29,14 +29,22 @@ Models / Enums               TransportOrder, Vehicle, OrderStatusLog; OrderStatu
 
 | Principle | Where |
 |---|---|
-| **S**ingle responsibility | One Action per use case; controllers only translate HTTP ⇄ DTO |
+| **S**ingle responsibility | One command + handler per use case; controllers only translate HTTP ⇄ command |
 | **O**pen/closed | New selection strategy = new class + config entry; new eligibility rule = new pipeline stage |
 | **L**iskov / **I**nterface segregation | Small contracts (`VehicleSelectionStrategy`, `NotificationPublisher`) with interchangeable implementations |
-| **D**ependency inversion | Actions depend on repository/publisher interfaces; bindings in `AppServiceProvider` |
-| **DRY** | `EligibleVehicleFinder` is the only place that answers "can this vehicle take this order?"; `ChangeOrderStatus` is the only place that mutates status |
-| **KISS** | No generic base repository, no command bus — plain classes and Laravel's own pipeline/events/queues |
+| **D**ependency inversion | Handlers depend on repository/publisher/bus interfaces; bindings in service providers |
+| **DRY** | `EligibleVehicleFinder` is the only place that answers "can this vehicle take this order?"; `ChangeOrderStatusHandler` is the only place that mutates status |
+| **KISS** | No generic base repository; the command bus is a thin interface over Laravel's own bus, plus its pipeline/events/queues |
 
 Concurrency: assignment runs in a transaction with `SELECT … FOR UPDATE` on the vehicle and re-validates eligibility under the lock.
+
+## Commands and handlers
+
+Every use case is a **command** (immutable data, `app/Commands`) handled by exactly one **handler** (`app/Handlers`). Callers depend on the `CommandBus` interface; `LaravelCommandBus` runs it on Laravel's bus synchronously, and the map lives in `CommandBusServiceProvider`. `Command<TResult>` is generic, so PHPStan knows what `dispatch()` returns, and a test fails the build if a command has no handler.
+
+```php
+$order = $this->bus->dispatch(new CreateOrderCommand($request->toDto()));
+```
 
 ## Run with Docker
 
@@ -118,11 +126,11 @@ Errors: `401` bad key, `404` unknown id, `409` forbidden transition / no vehicle
 
 ### Архитектура и принципы
 
-Слои: **Controller → Action → Repository (интерфейс) → Model**. Контроллер только валидирует (FormRequest), собирает DTO и вызывает Action; Action зависит от контрактов, а не от Eloquent; привязки — в `AppServiceProvider`.
+Слои: **Controller → Command → Handler → Repository (интерфейс) → Model**. Контроллер только валидирует (FormRequest), собирает команду и отправляет её в `CommandBus`; хендлер зависит от контрактов, а не от Eloquent; карта «команда → хендлер» — в `CommandBusServiceProvider`.
 
-- **SRP** — один Action на один сценарий. **OCP** — новая стратегия = класс + строка в конфиге; новое правило = новая стадия Pipeline. **DIP** — Actions зависят от интерфейсов репозиториев и публикатора уведомлений.
-- **DRY** — `EligibleVehicleFinder` единственное место, где решается «подходит ли машина»; `ChangeOrderStatus` единственное место смены статуса.
-- **KISS** — без базового generic-репозитория и шин команд: обычные классы и встроенные в Laravel pipeline/events/queues.
+- **SRP** — одна команда и один хендлер на сценарий. **OCP** — новая стратегия = класс + строка в конфиге; новое правило = новая стадия Pipeline. **DIP** — хендлеры зависят от интерфейсов репозиториев, публикатора уведомлений и шины команд.
+- **DRY** — `EligibleVehicleFinder` единственное место, где решается «подходит ли машина»; `ChangeOrderStatusHandler` — единственное место смены статуса.
+- **KISS** — без базового generic-репозитория; шина команд — тонкий интерфейс над встроенной шиной Laravel.
 - Конкурентность: назначение в транзакции с `FOR UPDATE` на машину и повторной проверкой пригодности под блокировкой.
 
 ### Запуск

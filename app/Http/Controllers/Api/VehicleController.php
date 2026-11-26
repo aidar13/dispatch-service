@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
-use App\Actions\RegisterVehicle;
+use App\Commands\RegisterVehicleCommand;
+use App\Contracts\CommandBus;
 use App\Contracts\VehicleRepository;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterVehicleRequest;
@@ -15,6 +16,8 @@ use OpenApi\Attributes as OA;
 
 final class VehicleController extends Controller
 {
+    public function __construct(private readonly CommandBus $bus) {}
+
     #[OA\Get(
         path: '/api/monitoring/fleet',
         summary: 'Fleet overview: every vehicle with its active orders (constant number of queries)',
@@ -45,9 +48,9 @@ final class VehicleController extends Controller
             new OA\Response(response: 422, description: 'Validation error'),
         ],
     )]
-    public function store(RegisterVehicleRequest $request, RegisterVehicle $action): JsonResponse
+    public function store(RegisterVehicleRequest $request): JsonResponse
     {
-        return (new VehicleResource($action->execute($request->toDto())))
+        return (new VehicleResource($this->bus->dispatch(new RegisterVehicleCommand($request->toDto()))))
             ->response()
             ->setStatusCode(201);
     }

@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Actions;
+namespace App\Handlers;
 
+use App\Commands\ChangeOrderStatusCommand;
 use App\Contracts\OrderRepository;
 use App\Enums\OrderStatus;
 use App\Events\OrderStatusChanged;
@@ -13,15 +14,19 @@ use App\Models\Vehicle;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /** The only place where an order's status (and its vehicle link) may change. */
-final class ChangeOrderStatus
+final class ChangeOrderStatusHandler
 {
     public function __construct(
         private readonly OrderRepository $orders,
         private readonly Dispatcher $events,
     ) {}
 
-    public function execute(TransportOrder $order, OrderStatus $to, ?Vehicle $vehicle = null): TransportOrder
+    public function handle(ChangeOrderStatusCommand $command): TransportOrder
     {
+        $order = $command->order;
+        $to = $command->to;
+        $vehicle = $command->vehicle;
+
         $from = $order->status;
 
         if (! $from->canTransitionTo($to)) {
