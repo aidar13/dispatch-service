@@ -13,13 +13,13 @@ return [
     'strategy' => env('DISPATCH_STRATEGY', 'best_fit'),
 
     'strategies' => [
-        'best_fit' => BestFitStrategy::class,
+        'best_fit'     => BestFitStrategy::class,
         'least_loaded' => LeastLoadedStrategy::class,
     ],
 
     // Notification microservice; when the URL is empty events are only logged.
     'notifications' => [
-        'url' => env('NOTIFICATION_SERVICE_URL', ''),
+        'url'     => env('NOTIFICATION_SERVICE_URL', ''),
         'api_key' => env('NOTIFICATION_SERVICE_API_KEY', ''),
     ],
 ];

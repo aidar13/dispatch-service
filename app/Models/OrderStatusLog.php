@@ -22,7 +22,7 @@ class OrderStatusLog extends Model
     {
         return [
             'from_status' => OrderStatus::class,
-            'to_status' => OrderStatus::class,
+            'to_status'   => OrderStatus::class,
         ];
     }
 

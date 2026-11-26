@@ -17,9 +17,9 @@ class VehicleFactory extends Factory
     {
         return [
             'plate_number' => strtoupper(fake()->unique()->bothify('###???##')),
-            'driver_name' => fake()->name(),
-            'capacity_kg' => fake()->randomElement([1000, 1500, 3000, 5000, 10000]),
-            'status' => VehicleStatus::Available,
+            'driver_name'  => fake()->name(),
+            'capacity_kg'  => fake()->randomElement([1000, 1500, 3000, 5000, 10000]),
+            'status'       => VehicleStatus::Available,
         ];
     }
 

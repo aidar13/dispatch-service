@@ -21,7 +21,7 @@ final class PublishOrderNotification implements ShouldQueue
     public int $tries = 5;
 
     /**
-     * @param  array<string, scalar|null>  $payload
+     * @param array<string, scalar|null> $payload
      */
     public function __construct(
         private readonly string $event,

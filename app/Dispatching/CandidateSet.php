@@ -15,17 +15,18 @@ final class CandidateSet
     private array $rejections = [];
 
     /**
-     * @param  Collection<int, Vehicle>  $vehicles
+     * @param Collection<int, Vehicle> $vehicles
      */
     public function __construct(
         public readonly TransportOrder $order,
         public Collection $vehicles,
-    ) {}
+    ) {
+    }
 
     /**
      * Keeps only vehicles accepted by $keep; rejected ones are recorded with $reason.
      *
-     * @param  callable(Vehicle): bool  $keep
+     * @param callable(Vehicle): bool $keep
      */
     public function retain(callable $keep, string $reason): void
     {

@@ -32,7 +32,7 @@ class Vehicle extends Model
     {
         return [
             'capacity_kg' => 'integer',
-            'status' => VehicleStatus::class,
+            'status'      => VehicleStatus::class,
         ];
     }
 
@@ -46,7 +46,7 @@ class Vehicle extends Model
     public function activeOrders(): HasMany
     {
         return $this->orders()
-            ->whereIn('status', array_map(static fn (OrderStatus $s) => $s->value, OrderStatus::active()))
+            ->whereIn('status', array_map(static fn(OrderStatus $s) => $s->value, OrderStatus::active()))
             ->orderBy('scheduled_from');
     }
 

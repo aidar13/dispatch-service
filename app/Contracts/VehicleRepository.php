@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Contracts;
 
-use App\DTO\RegisterVehicleData;
+use App\DTO\RegisterVehicleDataDTO;
 use App\Models\Vehicle;
 use Illuminate\Database\Eloquent\Collection;
 
 interface VehicleRepository
 {
-    public function create(RegisterVehicleData $data): Vehicle;
+    public function create(RegisterVehicleDataDTO $data): Vehicle;
 
     public function find(int $id): ?Vehicle;
 

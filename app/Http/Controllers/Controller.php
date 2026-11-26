@@ -12,4 +12,6 @@ use OpenApi\Attributes as OA;
     description: 'Pickup/delivery orders, vehicle assignment and fleet monitoring (demo project, fictional data).',
 )]
 #[OA\SecurityScheme(securityScheme: 'ApiKey', type: 'apiKey', name: 'X-Api-Key', in: 'header')]
-abstract class Controller {}
+abstract class Controller
+{
+}

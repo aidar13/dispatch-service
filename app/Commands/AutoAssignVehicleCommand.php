@@ -16,5 +16,6 @@ final readonly class AutoAssignVehicleCommand implements Command
 {
     public function __construct(
         public TransportOrder $order,
-    ) {}
+    ) {
+    }
 }

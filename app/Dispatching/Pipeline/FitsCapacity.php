@@ -15,7 +15,7 @@ final class FitsCapacity
         $weight = $set->order->weight_kg;
 
         $set->retain(
-            static fn (Vehicle $v): bool => $v->canCarry($weight),
+            static fn(Vehicle $v): bool => $v->canCarry($weight),
             "vehicle capacity is below the order weight ({$weight} kg)",
         );
 

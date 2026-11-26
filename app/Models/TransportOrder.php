@@ -39,11 +39,11 @@ class TransportOrder extends Model
     protected function casts(): array
     {
         return [
-            'type' => OrderType::class,
-            'status' => OrderStatus::class,
-            'weight_kg' => 'integer',
+            'type'           => OrderType::class,
+            'status'         => OrderStatus::class,
+            'weight_kg'      => 'integer',
             'scheduled_from' => 'immutable_datetime',
-            'scheduled_to' => 'immutable_datetime',
+            'scheduled_to'   => 'immutable_datetime',
         ];
     }
 

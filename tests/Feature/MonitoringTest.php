@@ -18,7 +18,7 @@ final class MonitoringTest extends TestCase
     private function seedFleet(int $vehicles): void
     {
         Vehicle::factory()->count($vehicles)->create()->each(
-            fn (Vehicle $v) => TransportOrder::factory()->count(3)
+            fn(Vehicle $v) => TransportOrder::factory()->count(3)
                 ->withStatus(OrderStatus::Assigned)
                 ->create(['vehicle_id' => $v->id]),
         );
@@ -36,10 +36,10 @@ final class MonitoringTest extends TestCase
     public function test_fleet_endpoint_has_constant_query_count(): void
     {
         $this->seedFleet(2);
-        $small = $this->countQueries(fn () => $this->getJson('/api/monitoring/fleet', ['X-Api-Key' => 'test-key'])->assertOk());
+        $small = $this->countQueries(fn() => $this->getJson('/api/monitoring/fleet', ['X-Api-Key' => 'test-key'])->assertOk());
 
         $this->seedFleet(15);
-        $large = $this->countQueries(fn () => $this->getJson('/api/monitoring/fleet', ['X-Api-Key' => 'test-key'])->assertOk());
+        $large = $this->countQueries(fn() => $this->getJson('/api/monitoring/fleet', ['X-Api-Key' => 'test-key'])->assertOk());
 
         $this->assertSame($small, $large, 'Fleet endpoint must not issue N+1 queries.');
     }
@@ -47,10 +47,10 @@ final class MonitoringTest extends TestCase
     public function test_monitoring_page_renders_orders_without_n_plus_one(): void
     {
         $this->seedFleet(2);
-        $small = $this->countQueries(fn () => $this->get('/monitoring')->assertOk());
+        $small = $this->countQueries(fn() => $this->get('/monitoring')->assertOk());
 
         $this->seedFleet(10);
-        $large = $this->countQueries(fn () => $this->get('/monitoring')->assertOk()->assertSee('assigned'));
+        $large = $this->countQueries(fn() => $this->get('/monitoring')->assertOk()->assertSee('assigned'));
 
         $this->assertSame($small, $large);
     }

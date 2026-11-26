@@ -25,22 +25,22 @@ final class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(VehicleSelectionStrategy::class, function ($app): VehicleSelectionStrategy {
             /** @var array<string, class-string<VehicleSelectionStrategy>> $map */
-            $map = config('dispatch.strategies');
-            $class = $map[(string) config('dispatch.strategy')]
-                ?? throw new \InvalidArgumentException('Unknown dispatch strategy: '.config('dispatch.strategy'));
+            $map   = config('dispatch.strategies');
+            $class = $map[(string)config('dispatch.strategy')]
+                ?? throw new \InvalidArgumentException('Unknown dispatch strategy: ' . config('dispatch.strategy'));
 
             return $app->make($class);
         });
 
         $this->app->bind(NotificationPublisher::class, function ($app): NotificationPublisher {
-            $url = (string) config('dispatch.notifications.url');
+            $url = (string)config('dispatch.notifications.url');
 
             return $url === ''
                 ? new LogNotificationPublisher($app->make(LoggerInterface::class))
                 : new HttpNotificationPublisher(
                     $app->make(Http::class),
                     $url,
-                    (string) config('dispatch.notifications.api_key'),
+                    (string)config('dispatch.notifications.api_key'),
                 );
         });
     }

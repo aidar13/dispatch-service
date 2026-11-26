@@ -6,11 +6,11 @@ namespace App\Enums;
 
 enum OrderStatus: string
 {
-    case New = 'new';
-    case Assigned = 'assigned';
+    case New        = 'new';
+    case Assigned   = 'assigned';
     case InProgress = 'in_progress';
-    case Completed = 'completed';
-    case Cancelled = 'cancelled';
+    case Completed  = 'completed';
+    case Cancelled  = 'cancelled';
 
     /**
      * Statuses in which an order occupies a vehicle's schedule.
@@ -28,9 +28,9 @@ enum OrderStatus: string
     public function allowedTransitions(): array
     {
         return match ($this) {
-            self::New => [self::Assigned, self::Cancelled],
-            self::Assigned => [self::InProgress, self::New, self::Cancelled],
-            self::InProgress => [self::Completed, self::Cancelled],
+            self::New                        => [self::Assigned, self::Cancelled],
+            self::Assigned                   => [self::InProgress, self::New, self::Cancelled],
+            self::InProgress                 => [self::Completed, self::Cancelled],
             self::Completed, self::Cancelled => [],
         };
     }

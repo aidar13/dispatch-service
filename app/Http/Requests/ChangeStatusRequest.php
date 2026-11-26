@@ -21,6 +21,6 @@ final class ChangeStatusRequest extends FormRequest
 
     public function status(): OrderStatus
     {
-        return OrderStatus::from((string) $this->validated('status'));
+        return OrderStatus::from((string)$this->validated('status'));
     }
 }

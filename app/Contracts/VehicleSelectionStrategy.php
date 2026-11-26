@@ -13,7 +13,7 @@ interface VehicleSelectionStrategy
     /**
      * Picks the best vehicle among already-eligible candidates.
      *
-     * @param  Collection<int, Vehicle>  $candidates
+     * @param Collection<int, Vehicle> $candidates
      */
     public function select(TransportOrder $order, Collection $candidates): ?Vehicle;
 }

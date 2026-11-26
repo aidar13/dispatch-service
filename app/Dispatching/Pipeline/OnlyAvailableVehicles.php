@@ -14,7 +14,7 @@ final class OnlyAvailableVehicles
     public function __invoke(CandidateSet $set, Closure $next): mixed
     {
         $set->retain(
-            static fn (Vehicle $v): bool => $v->status === VehicleStatus::Available,
+            static fn(Vehicle $v): bool => $v->status === VehicleStatus::Available,
             'vehicle is not available (maintenance or offline)',
         );
 

@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Contracts\VehicleRepository;
-use App\DTO\RegisterVehicleData;
+use App\DTO\RegisterVehicleDataDTO;
 use App\Enums\VehicleStatus;
 use App\Models\Vehicle;
 use Illuminate\Database\Eloquent\Collection;
 
 final class EloquentVehicleRepository implements VehicleRepository
 {
-    public function create(RegisterVehicleData $data): Vehicle
+    public function create(RegisterVehicleDataDTO $data): Vehicle
     {
         return Vehicle::query()->create([
             'plate_number' => $data->plateNumber,
-            'driver_name' => $data->driverName,
-            'capacity_kg' => $data->capacityKg,
-            'status' => VehicleStatus::Available,
+            'driver_name'  => $data->driverName,
+            'capacity_kg'  => $data->capacityKg,
+            'status'       => VehicleStatus::Available,
         ]);
     }
 

@@ -15,14 +15,15 @@ use App\Exceptions\InvalidStatusTransition;
 use App\Exceptions\NoVehicleAvailable;
 use App\Models\TransportOrder;
 
-final class AutoAssignVehicleHandler
+final readonly class AutoAssignVehicleHandler
 {
     public function __construct(
-        private readonly VehicleRepository $vehicles,
-        private readonly EligibleVehicleFinder $finder,
-        private readonly VehicleSelectionStrategy $strategy,
-        private readonly CommandBus $bus,
-    ) {}
+        private VehicleRepository $vehicles,
+        private EligibleVehicleFinder $finder,
+        private VehicleSelectionStrategy $strategy,
+        private CommandBus $bus,
+    ) {
+    }
 
     public function handle(AutoAssignVehicleCommand $command): TransportOrder
     {
@@ -33,7 +34,7 @@ final class AutoAssignVehicleHandler
         }
 
         $eligible = $this->finder->filter($order, $this->vehicles->availableWithLoad());
-        $chosen = $this->strategy->select($order, $eligible->vehicles) ?? throw new NoVehicleAvailable;
+        $chosen   = $this->strategy->select($order, $eligible->vehicles) ?? throw new NoVehicleAvailable;
 
         // Re-validated under a row lock inside AssignVehicleHandler (guards against races).
         return $this->bus->dispatch(new AssignVehicleCommand($order, $chosen->id));

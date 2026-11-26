@@ -20,5 +20,6 @@ final readonly class ChangeOrderStatusCommand implements Command
         public TransportOrder $order,
         public OrderStatus $to,
         public ?Vehicle $vehicle = null,
-    ) {}
+    ) {
+    }
 }

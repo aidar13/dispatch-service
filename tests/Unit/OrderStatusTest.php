@@ -14,11 +14,11 @@ final class OrderStatusTest extends TestCase
     public static function transitions(): array
     {
         return [
-            'new -> assigned' => [OrderStatus::New, OrderStatus::Assigned, true],
-            'new -> completed' => [OrderStatus::New, OrderStatus::Completed, false],
+            'new -> assigned'         => [OrderStatus::New, OrderStatus::Assigned, true],
+            'new -> completed'        => [OrderStatus::New, OrderStatus::Completed, false],
             'assigned -> in progress' => [OrderStatus::Assigned, OrderStatus::InProgress, true],
-            'in progress -> new' => [OrderStatus::InProgress, OrderStatus::New, false],
-            'completed -> cancelled' => [OrderStatus::Completed, OrderStatus::Cancelled, false],
+            'in progress -> new'      => [OrderStatus::InProgress, OrderStatus::New, false],
+            'completed -> cancelled'  => [OrderStatus::Completed, OrderStatus::Cancelled, false],
         ];
     }
 

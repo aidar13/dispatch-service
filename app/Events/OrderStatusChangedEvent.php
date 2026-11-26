@@ -8,13 +8,14 @@ use App\Enums\OrderStatus;
 use App\Models\TransportOrder;
 use Illuminate\Foundation\Events\Dispatchable;
 
-final class OrderStatusChanged
+final readonly class OrderStatusChangedEvent
 {
     use Dispatchable;
 
     public function __construct(
-        public readonly TransportOrder $order,
-        public readonly ?OrderStatus $from,
-        public readonly OrderStatus $to,
-    ) {}
+        public TransportOrder $order,
+        public ?OrderStatus $from,
+        public OrderStatus $to,
+    ) {
+    }
 }

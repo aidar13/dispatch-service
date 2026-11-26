@@ -19,6 +19,6 @@ final class AssignVehicleRequest extends FormRequest
     {
         $id = $this->validated('vehicle_id');
 
-        return $id === null ? null : (int) $id;
+        return $id === null ? null : (int)$id;
     }
 }

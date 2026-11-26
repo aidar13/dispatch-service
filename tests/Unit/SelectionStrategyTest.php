@@ -14,7 +14,7 @@ final class SelectionStrategyTest extends TestCase
 {
     private function vehicle(int $id, int $capacity, int $load): Vehicle
     {
-        $v = new Vehicle(['capacity_kg' => $capacity]);
+        $v     = new Vehicle(['capacity_kg' => $capacity]);
         $v->id = $id;
         $v->setAttribute('active_orders_count', $load);
 

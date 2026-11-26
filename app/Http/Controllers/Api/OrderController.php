@@ -27,7 +27,8 @@ final class OrderController extends Controller
     public function __construct(
         private readonly OrderRepository $orders,
         private readonly CommandBus $bus,
-    ) {}
+    ) {
+    }
 
     #[OA\Get(
         path: '/api/orders',
@@ -108,7 +109,7 @@ final class OrderController extends Controller
     )]
     public function assign(int $id, AssignVehicleRequest $request): OrderResource
     {
-        $order = $this->findOrFail($id);
+        $order     = $this->findOrFail($id);
         $vehicleId = $request->vehicleId();
 
         return new OrderResource(

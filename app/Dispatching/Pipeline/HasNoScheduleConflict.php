@@ -9,21 +9,23 @@ use App\Dispatching\CandidateSet;
 use App\Models\Vehicle;
 use Closure;
 
-final class HasNoScheduleConflict
+final readonly class HasNoScheduleConflict
 {
-    public function __construct(private readonly OrderRepository $orders) {}
+    public function __construct(private OrderRepository $orders)
+    {
+    }
 
     public function __invoke(CandidateSet $set, Closure $next): mixed
     {
         // One query for the whole candidate list instead of one per vehicle.
         $busy = $this->orders->busyVehicleIds(
-            array_values($set->vehicles->map(static fn (Vehicle $v): int => $v->id)->all()),
+            array_values($set->vehicles->map(static fn(Vehicle $v): int => $v->id)->all()),
             $set->order->scheduled_from,
             $set->order->scheduled_to,
         );
 
         $set->retain(
-            static fn (Vehicle $v): bool => ! in_array($v->id, $busy, true),
+            static fn(Vehicle $v): bool => !in_array($v->id, $busy, true),
             'vehicle already has an order in this time window',
         );
 

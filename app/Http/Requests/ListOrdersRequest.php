@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\DTO\OrderFilter;
+use App\DTO\OrderFilterDTO;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,15 +16,15 @@ final class ListOrdersRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => ['sometimes', Rule::enum(OrderStatus::class)],
-            'type' => ['sometimes', Rule::enum(OrderType::class)],
+            'status'     => ['sometimes', Rule::enum(OrderStatus::class)],
+            'type'       => ['sometimes', Rule::enum(OrderType::class)],
             'vehicle_id' => ['sometimes', 'integer'],
-            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'per_page'   => ['sometimes', 'integer', 'min:1', 'max:100'],
         ];
     }
 
-    public function toFilter(): OrderFilter
+    public function toFilter(): OrderFilterDTO
     {
-        return OrderFilter::fromArray($this->validated());
+        return OrderFilterDTO::fromArray($this->validated());
     }
 }

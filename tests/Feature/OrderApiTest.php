@@ -29,12 +29,12 @@ final class OrderApiTest extends TestCase
         Queue::fake();
 
         $response = $this->postJson('/api/orders', [
-            'type' => 'pickup',
-            'client_name' => 'Northwind Trading',
-            'address' => '12 Lake St',
-            'weight_kg' => 400,
+            'type'           => 'pickup',
+            'client_name'    => 'Northwind Trading',
+            'address'        => '12 Lake St',
+            'weight_kg'      => 400,
             'scheduled_from' => now()->addDay()->toIso8601String(),
-            'scheduled_to' => now()->addDay()->addHours(2)->toIso8601String(),
+            'scheduled_to'   => now()->addDay()->addHours(2)->toIso8601String(),
         ], $this->auth);
 
         $response->assertCreated()->assertJsonPath('data.status', 'new');
@@ -45,15 +45,15 @@ final class OrderApiTest extends TestCase
     public function test_validates_time_window(): void
     {
         $this->postJson('/api/orders', [
-            'type' => 'pickup', 'client_name' => 'A', 'address' => 'B', 'weight_kg' => 1,
+            'type'           => 'pickup', 'client_name' => 'A', 'address' => 'B', 'weight_kg' => 1,
             'scheduled_from' => now()->addDay()->toIso8601String(),
-            'scheduled_to' => now()->addHours(5)->toIso8601String(),
+            'scheduled_to'   => now()->addHours(5)->toIso8601String(),
         ], $this->auth)->assertUnprocessable()->assertJsonValidationErrors('scheduled_to');
     }
 
     public function test_manual_assignment(): void
     {
-        $order = TransportOrder::factory()->create(['weight_kg' => 500]);
+        $order   = TransportOrder::factory()->create(['weight_kg' => 500]);
         $vehicle = Vehicle::factory()->withCapacity(1000)->create();
 
         $this->postJson("/api/orders/{$order->id}/assign", ['vehicle_id' => $vehicle->id], $this->auth)
@@ -64,7 +64,7 @@ final class OrderApiTest extends TestCase
 
     public function test_rejects_vehicle_that_is_too_small(): void
     {
-        $order = TransportOrder::factory()->create(['weight_kg' => 2000]);
+        $order   = TransportOrder::factory()->create(['weight_kg' => 2000]);
         $vehicle = Vehicle::factory()->withCapacity(1000)->create();
 
         $this->postJson("/api/orders/{$order->id}/assign", ['vehicle_id' => $vehicle->id], $this->auth)
@@ -107,7 +107,7 @@ final class OrderApiTest extends TestCase
 
     public function test_status_flow_and_invalid_transition(): void
     {
-        $order = TransportOrder::factory()->create();
+        $order   = TransportOrder::factory()->create();
         $vehicle = Vehicle::factory()->withCapacity(10000)->create();
         $this->postJson("/api/orders/{$order->id}/assign", ['vehicle_id' => $vehicle->id], $this->auth)->assertOk();
 

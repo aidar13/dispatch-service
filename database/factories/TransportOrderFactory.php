@@ -19,14 +19,14 @@ class TransportOrderFactory extends Factory
         $from = fake()->dateTimeBetween('+1 day', '+7 days');
 
         return [
-            'number' => 'TO-'.fake()->unique()->numerify('######'),
-            'type' => fake()->randomElement(OrderType::cases()),
-            'status' => OrderStatus::New,
-            'client_name' => fake()->company(),
-            'address' => fake()->streetAddress().', '.fake()->city(),
-            'weight_kg' => fake()->numberBetween(50, 2000),
+            'number'         => 'TO-' . fake()->unique()->numerify('######'),
+            'type'           => fake()->randomElement(OrderType::cases()),
+            'status'         => OrderStatus::New,
+            'client_name'    => fake()->company(),
+            'address'        => fake()->streetAddress() . ', ' . fake()->city(),
+            'weight_kg'      => fake()->numberBetween(50, 2000),
             'scheduled_from' => $from,
-            'scheduled_to' => (clone $from)->modify('+2 hours'),
+            'scheduled_to'   => (clone $from)->modify('+2 hours'),
         ];
     }
 

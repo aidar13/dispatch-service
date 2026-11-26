@@ -8,9 +8,11 @@ use App\Commands\RegisterVehicleCommand;
 use App\Contracts\VehicleRepository;
 use App\Models\Vehicle;
 
-final class RegisterVehicleHandler
+final readonly class RegisterVehicleHandler
 {
-    public function __construct(private readonly VehicleRepository $vehicles) {}
+    public function __construct(private VehicleRepository $vehicles)
+    {
+    }
 
     public function handle(RegisterVehicleCommand $command): Vehicle
     {

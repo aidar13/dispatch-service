@@ -7,7 +7,7 @@ namespace App\Contracts;
 interface NotificationPublisher
 {
     /**
-     * @param  array<string, scalar|null>  $payload
+     * @param array<string, scalar|null> $payload
      */
     public function publish(string $event, array $payload): void;
 }

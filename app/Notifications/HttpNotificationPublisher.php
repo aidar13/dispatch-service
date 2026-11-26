@@ -8,13 +8,14 @@ use App\Contracts\NotificationPublisher;
 use Illuminate\Http\Client\Factory as Http;
 
 /** Sends events to the (separate) notification microservice over HTTP. */
-final class HttpNotificationPublisher implements NotificationPublisher
+final readonly class HttpNotificationPublisher implements NotificationPublisher
 {
     public function __construct(
-        private readonly Http $http,
-        private readonly string $baseUrl,
-        private readonly string $apiKey,
-    ) {}
+        private Http $http,
+        private string $baseUrl,
+        private string $apiKey,
+    ) {
+    }
 
     public function publish(string $event, array $payload): void
     {
@@ -22,8 +23,8 @@ final class HttpNotificationPublisher implements NotificationPublisher
             ->withHeaders(['X-Api-Key' => $this->apiKey])
             ->timeout(5)
             ->acceptJson()
-            ->post(rtrim($this->baseUrl, '/').'/api/notifications', [
-                'event' => $event,
+            ->post(rtrim($this->baseUrl, '/') . '/api/notifications', [
+                'event'   => $event,
                 'payload' => $payload,
             ])
             ->throw();

@@ -32,17 +32,17 @@ final class OrderResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'number' => $this->number,
-            'type' => $this->type->value,
-            'status' => $this->status->value,
-            'client_name' => $this->client_name,
-            'address' => $this->address,
-            'weight_kg' => $this->weight_kg,
+            'id'             => $this->id,
+            'number'         => $this->number,
+            'type'           => $this->type->value,
+            'status'         => $this->status->value,
+            'client_name'    => $this->client_name,
+            'address'        => $this->address,
+            'weight_kg'      => $this->weight_kg,
             'scheduled_from' => $this->scheduled_from->toIso8601String(),
-            'scheduled_to' => $this->scheduled_to->toIso8601String(),
-            'vehicle_id' => $this->vehicle_id,
-            'vehicle' => new VehicleResource($this->whenLoaded('vehicle')),
+            'scheduled_to'   => $this->scheduled_to->toIso8601String(),
+            'vehicle_id'     => $this->vehicle_id,
+            'vehicle'        => new VehicleResource($this->whenLoaded('vehicle')),
         ];
     }
 }

@@ -28,13 +28,13 @@ final class VehicleResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'plate_number' => $this->plate_number,
-            'driver_name' => $this->driver_name,
-            'capacity_kg' => $this->capacity_kg,
-            'status' => $this->status->value,
+            'id'                  => $this->id,
+            'plate_number'        => $this->plate_number,
+            'driver_name'         => $this->driver_name,
+            'capacity_kg'         => $this->capacity_kg,
+            'status'              => $this->status->value,
             'active_orders_count' => $this->whenCounted('activeOrders'),
-            'active_orders' => OrderResource::collection($this->whenLoaded('activeOrders')),
+            'active_orders'       => OrderResource::collection($this->whenLoaded('activeOrders')),
         ];
     }
 }

@@ -17,18 +17,19 @@ use App\Models\TransportOrder;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Collection;
 
-final class AssignVehicleHandler
+final readonly class AssignVehicleHandler
 {
     public function __construct(
-        private readonly VehicleRepository $vehicles,
-        private readonly EligibleVehicleFinder $finder,
-        private readonly CommandBus $bus,
-        private readonly ConnectionInterface $db,
-    ) {}
+        private VehicleRepository $vehicles,
+        private EligibleVehicleFinder $finder,
+        private CommandBus $bus,
+        private ConnectionInterface $db,
+    ) {
+    }
 
     public function handle(AssignVehicleCommand $command): TransportOrder
     {
-        $order = $command->order;
+        $order     = $command->order;
         $vehicleId = $command->vehicleId;
 
         if ($order->status !== OrderStatus::New) {
@@ -44,7 +45,7 @@ final class AssignVehicleHandler
 
             if ($eligible->vehicles->isEmpty()) {
                 throw VehicleNotSuitable::because(
-                    ucfirst($eligible->rejectionReason($vehicle->id) ?? 'vehicle cannot take this order').'.',
+                    ucfirst($eligible->rejectionReason($vehicle->id) ?? 'vehicle cannot take this order') . '.',
                 );
             }
 

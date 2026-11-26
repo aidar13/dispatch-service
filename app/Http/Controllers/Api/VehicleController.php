@@ -16,7 +16,9 @@ use OpenApi\Attributes as OA;
 
 final class VehicleController extends Controller
 {
-    public function __construct(private readonly CommandBus $bus) {}
+    public function __construct(private readonly CommandBus $bus)
+    {
+    }
 
     #[OA\Get(
         path: '/api/monitoring/fleet',

@@ -29,10 +29,10 @@ final class CommandBusServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->make(Dispatcher::class)->map([
-            CreateOrderCommand::class => CreateOrderHandler::class,
-            RegisterVehicleCommand::class => RegisterVehicleHandler::class,
+            CreateOrderCommand::class       => CreateOrderHandler::class,
+            RegisterVehicleCommand::class   => RegisterVehicleHandler::class,
             ChangeOrderStatusCommand::class => ChangeOrderStatusHandler::class,
-            AssignVehicleCommand::class => AssignVehicleHandler::class,
+            AssignVehicleCommand::class     => AssignVehicleHandler::class,
             AutoAssignVehicleCommand::class => AutoAssignVehicleHandler::class,
         ]);
     }

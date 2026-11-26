@@ -16,12 +16,14 @@ use Illuminate\Support\Collection;
  * Single source of truth for "can this vehicle take this order?".
  * Used by both manual and automatic assignment (DRY).
  */
-final class EligibleVehicleFinder
+final readonly class EligibleVehicleFinder
 {
-    public function __construct(private readonly Pipeline $pipeline) {}
+    public function __construct(private Pipeline $pipeline)
+    {
+    }
 
     /**
-     * @param  Collection<int, Vehicle>  $vehicles
+     * @param Collection<int, Vehicle> $vehicles
      */
     public function filter(TransportOrder $order, Collection $vehicles): CandidateSet
     {

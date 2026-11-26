@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\DTO\RegisterVehicleData;
+use App\DTO\RegisterVehicleDataDTO;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class RegisterVehicleRequest extends FormRequest
@@ -14,16 +14,16 @@ final class RegisterVehicleRequest extends FormRequest
     {
         return [
             'plate_number' => ['required', 'string', 'max:20', 'unique:vehicles,plate_number'],
-            'driver_name' => ['required', 'string', 'max:255'],
-            'capacity_kg' => ['required', 'integer', 'min:100', 'max:40000'],
+            'driver_name'  => ['required', 'string', 'max:255'],
+            'capacity_kg'  => ['required', 'integer', 'min:100', 'max:40000'],
         ];
     }
 
-    public function toDto(): RegisterVehicleData
+    public function toDto(): RegisterVehicleDataDTO
     {
         /** @var array{plate_number: string, driver_name: string, capacity_kg: int} $data */
         $data = $this->validated();
 
-        return RegisterVehicleData::fromArray($data);
+        return RegisterVehicleDataDTO::fromArray($data);
     }
 }
